@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="17 16 88 88">
+  <!-- The three plies from the header's brand mark. The header draws its own
+       copy inline, so a change to the mark is a change in both places. -->
+  <style>
+    .ink { fill: #0f172a; stroke: #0f172a; }
+    .signal { fill: #e8590c; stroke: #e8590c; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #f1f5f9; stroke: #f1f5f9; }
+      .signal { fill: #fc6d26; stroke: #fc6d26; }
+    }
+  </style>
+  <g stroke-width="6" stroke-linejoin="round">
+    <path class="ink" d="M32 23h62L84 39H22z"/>
+    <path class="signal" d="M38 52h62L90 68H28z"/>
+    <path class="ink" d="M32 81h62L84 97H22z"/>
+  </g>
+</svg>

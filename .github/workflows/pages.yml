@@ -1,6 +1,6 @@
-name: Deploy Pages (landing page and docs site)
+name: Deploy Pages (homepage redirect and docs site)
 
-# Serves the landing page at the site root and Ply's docs site at /docs/.
+# Serves the redirect at the site root and Ply's docs site at /docs/.
 # scripts/site/build-docs.js runs `ply build` and `ply context` against this
 # repository, and the site names the commit it was built from, so every push
 # to main redeploys it.
@@ -40,8 +40,8 @@ jobs:
         run: cargo build --locked -p ply-cli
       - name: Build the docs site
         run: node scripts/site/build-docs.js --ply target/debug/ply --out _site/docs
-      - name: Add the landing page and the header it shares with the docs site
-        run: cp -R web/landing/. web/shared/. _site/
+      - name: Forward only the root to Ply and leave the docs and site-data.js in place
+        run: cp web/landing/index.html _site/index.html
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: "_site"

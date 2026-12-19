@@ -3,7 +3,7 @@
 > **When a pull request changes code that your docs describe, Ply shows the reviewer which docs.**
 > Plain Markdown in git, linked to real symbols, files, and tests in your codebase. Ply reports drift in the pull request, in your editor, and in a local or static docs site. Agents that `AGENTS.md` tells to run `ply context` get the docs for the files they edit.
 
-**Interactive walkthrough:** https://innerply.github.io/ply/
+[**Interactive walkthrough**](https://innerply-2gazdxjhqq-uc.a.run.app/#demo)
 
 **Docs site:** https://innerply.github.io/ply/docs/ shows this repository's docs, the context that `ply context` gives an agent for each source file, the doc-to-code graph, and the roadmap. Ply builds it on every push to `main`.
 
@@ -424,7 +424,7 @@ ply/
 │   └── ply-cli/          # `ply-cli` package that ships the `ply` binary
 ├── docs/                 # This repository's invariants, ADRs, specs, and ARCHITECTURE.md
 ├── eval/                 # Harness that measures whether Ply's context helps coding agents
-├── web/landing/          # Interactive walkthrough, deployed to GitHub Pages
+├── web/landing/          # Redirect from GitHub Pages to the hosted homepage
 ├── web/docs/             # Docs site that scripts/site/build-docs.js fills with `ply build` and `ply context` output
 ├── assets/brand/         # Logo files: the ply³ mark and its display variant
 ├── action.yml            # GitHub Action that posts the PR report

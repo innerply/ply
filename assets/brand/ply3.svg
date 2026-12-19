@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 161 112" role="img" aria-label="ply³">
   <!-- The primary mark: the word "ply" with a raised 3. The site header draws
-       its own copy inline in web/landing/index.html and web/docs/index.html,
-       so a change to the mark is a change in all three files. -->
+       its own copy inline in web/docs/index.html. -->
   <style>
     .s { fill: none; stroke: #0f172a; }
     .f { fill: #0f172a; }

@@ -20,9 +20,9 @@ bad() { failn=$((failn + 1)); echo "FAIL: $*"; }
 # $1: case name. Copies the inputs into $S/$1 and prints that path.
 fresh() {
   d=$S/$1
-  mkdir -p "$d/.github/workflows" "$d/web/landing"
+  mkdir -p "$d/.github/workflows" "$d/web/docs"
   cp "$REPO/README.md" "$REPO/Cargo.toml" "$d/"
-  cp "$REPO/web/landing/index.html" "$d/web/landing/"
+  cp "$REPO/web/docs/index.html" "$d/web/docs/"
   cp "$REPO"/.github/workflows/*.yml "$d/.github/workflows/"
   echo "$d"
 }
@@ -72,14 +72,6 @@ for f in "$d"/.github/workflows/*.yml; do
 done
 expect_fail "$d" "isn't a commit SHA followed by a '# v<version>' comment"
 
-d=$(fresh landing-major)
-edit "$d/web/landing/index.html" 's/actions\/checkout@v[0-9]*/actions\/checkout@v1/'
-expect_fail "$d" "web/landing/index.html uses 'actions/checkout@v1', but the workflows use major version"
-
-d=$(fresh landing-no-checkout)
-edit "$d/web/landing/index.html" '/actions\/checkout@/d'
-expect_fail "$d" "web/landing/index.html has no actions/checkout example"
-
 d=$(fresh readme-tag)
 edit "$d/README.md" 's/innerply\/ply@v[0-9][0-9.]*/innerply\/ply@v0.0.1/g'
 expect_fail "$d" "name more than one release"
@@ -88,28 +80,18 @@ d=$(fresh readme-release-link)
 edit "$d/README.md" 's/innerply\/ply\/releases\/tag\/v[0-9][0-9.]*/innerply\/ply\/releases\/tag\/v0.0.1/'
 expect_fail "$d" "name more than one release"
 
-d=$(fresh landing-tag)
-edit "$d/web/landing/index.html" 's/innerply\/ply@v[0-9][0-9.]*/innerply\/ply@v0.0.1/'
+d=$(fresh docs-header)
+edit "$d/web/docs/index.html" 's/\(class="brand-pkg">\)[^<]*/\1v0.0.1/'
 expect_fail "$d" "name more than one release"
 
-d=$(fresh landing-header)
-edit "$d/web/landing/index.html" 's/\(class="brand-pkg">\)[^<]*/\1v0.0.1/'
-expect_fail "$d" "name more than one release"
-
-d=$(fresh landing-no-header)
-edit "$d/web/landing/index.html" '/class="brand-pkg">/d'
+d=$(fresh docs-no-header)
+edit "$d/web/docs/index.html" '/class="brand-pkg">/d'
 expect_fail "$d" "should have one brand-pkg version in its header"
 
-d=$(fresh landing-no-tag)
-edit "$d/web/landing/index.html" '/innerply\/ply@v/d'
-expect_fail "$d" "web/landing/index.html has no innerply/ply@v<version> example"
-
-# Every example names v99.0.0, which the workspace version isn't.
 d=$(fresh tag-ahead)
 edit "$d/README.md" 's/innerply\/ply@v[0-9][0-9.]*/innerply\/ply@v99.0.0/g'
 edit "$d/README.md" 's/innerply\/ply\/releases\/tag\/v[0-9][0-9.]*/innerply\/ply\/releases\/tag\/v99.0.0/g'
-edit "$d/web/landing/index.html" 's/innerply\/ply@v[0-9][0-9.]*/innerply\/ply@v99.0.0/g'
-edit "$d/web/landing/index.html" 's/\(class="brand-pkg">\)[^<]*/\1v99.0.0/'
+edit "$d/web/docs/index.html" 's/\(class="brand-pkg">\)[^<]*/\1v99.0.0/'
 expect_fail "$d" "the examples name v99.0.0, but the workspace version in Cargo.toml is"
 
 # A release pull request that bumps the workspace version and leaves every
@@ -124,8 +106,7 @@ d=$(fresh release-pr)
 edit "$d/Cargo.toml" '/^\[workspace.package\]/,/^\[/s/^version *= *".*"$/version = "99.0.0"/'
 edit "$d/README.md" 's/innerply\/ply@v[0-9][0-9.]*/innerply\/ply@v99.0.0/g'
 edit "$d/README.md" 's/innerply\/ply\/releases\/tag\/v[0-9][0-9.]*/innerply\/ply\/releases\/tag\/v99.0.0/g'
-edit "$d/web/landing/index.html" 's/innerply\/ply@v[0-9][0-9.]*/innerply\/ply@v99.0.0/g'
-edit "$d/web/landing/index.html" 's/\(class="brand-pkg">\)[^<]*/\1v99.0.0/'
+edit "$d/web/docs/index.html" 's/\(class="brand-pkg">\)[^<]*/\1v99.0.0/'
 expect_pass "$d"
 
 echo

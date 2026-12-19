@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="17 16 88 88">
-  <!-- The three plies from the header's brand mark. The header draws its own
-       copy inline, so a change to the mark is a change in both places. -->
+  <!-- Three plies, which is what the 3 in the brand mark counts. The mark
+       itself is too wide to read at 16 px. assets/brand/ply3-plies.svg draws
+       the same plies as its exponent. -->
   <style>
     .ink { fill: #0f172a; stroke: #0f172a; }
     .signal { fill: #e8590c; stroke: #e8590c; }

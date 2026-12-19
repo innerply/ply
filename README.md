@@ -426,6 +426,7 @@ ply/
 ├── eval/                 # Harness that measures whether Ply's context helps coding agents
 ├── web/landing/          # Interactive walkthrough, deployed to GitHub Pages
 ├── web/docs/             # Docs site that scripts/site/build-docs.js fills with `ply build` and `ply context` output
+├── assets/brand/         # Logo files: the ply³ mark and its display variant
 ├── action.yml            # GitHub Action that posts the PR report
 ├── ply.toml              # This repository's Ply configuration
 └── AGENTS.md             # Instructions that point agents at Ply

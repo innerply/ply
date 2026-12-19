@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 161 112" role="img" aria-label="ply³">
+  <!-- The primary mark: the word "ply" with a raised 3. The site header draws
+       its own copy inline in web/landing/index.html and web/docs/index.html,
+       so a change to the mark is a change in all three files. -->
+  <style>
+    .s { fill: none; stroke: #0f172a; }
+    .f { fill: #0f172a; }
+    .so { fill: none; stroke: #e8590c; }
+    .fo { fill: #e8590c; stroke: #e8590c; }
+    @media (prefers-color-scheme: dark) {
+      .s { stroke: #f1f5f9; }
+      .f { fill: #f1f5f9; }
+      .so { stroke: #fc6d26; }
+      .fo { fill: #fc6d26; stroke: #fc6d26; }
+    }
+  </style>
+  <g stroke-width="13">
+    <path class="s" d="M22 44v68"/>
+    <circle class="s" cx="37.5" cy="66" r="15.5"/>
+    <path class="so" d="M76 20v68"/>
+  </g>
+  <path class="f" d="M89.1 44h13.8l9.1 25 9.1-25h13.8l-24.7 68H96.4l8.7-24z"/>
+  <path class="so" stroke-width="8.5" d="M142 20.5h8a7.25 7.25 0 0 1 0 14.5h-4.5m4.5 0a7.25 7.25 0 0 1 0 14.5h-8"/>
+</svg>

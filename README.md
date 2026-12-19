@@ -50,6 +50,25 @@ cargo install --locked --git https://github.com/innerply/ply ply-cli
 
 ## Get started in your repository
 
+Run `ply` in a checkout to see what you can search before you configure anything. It reads the repository without changing it. For example, a repository with three docs might show the following.
+
+```text
+Discovered  3 docs · 3 searchable
+  Doc roots · docs, rfcs, adrs
+  Searchable by kind · adr 1 · spec 2
+
+Connected   2 of 3 · 1 anchored · 1 by mapping only
+  docs/specs/login.md → sym:login
+  docs/specs/tokens.md → src/tokens/** (mapping)
+
+Missing     1 doc without a code link
+  docs/adrs/session.md
+
+Try  ply search "Session lifetime" --limit 1
+```
+
+Try the suggested search. It uses a heading from your repository, preferring a doc without a code link. To bring a doc into `ply context` for a file, add a mapping in `.ply/links.toml`. To have Ply check a claim for drift, add an anchor. A general guide can stay unlinked.
+
 A doc is a Markdown file under a doc root: `docs`, `rfcs`, or `adrs` by default. Frontmatter is optional. A doc without frontmatter is advisory, so a change to the body of a symbol that it cites is only a note, and `ply check --strict` passes. To make a rule that fails the build when its code changes, declare it binding:
 
 ```markdown
@@ -109,7 +128,8 @@ Drift is per symbol. Ply hashes each anchored symbol's own text and doesn't foll
 
 | Command | What it does |
 | :--- | :--- |
-| `ply init` | Writes `ply.toml`, unless the file exists, with the code roots that hold source files, and prints them. It also lists the other folders that hold source files, which aren't indexed. |
+| `ply` or `ply overview` | Shows which docs are searchable, which have working code links, and which lack links or have unresolved references. `ply overview --json` lists every searchable doc. |
+| `ply init` | Writes `ply.toml`, unless the file exists, with the code roots that hold source files, and prints them. It also lists the other folders that hold source files, which aren't indexed. Then it shows the overview. |
 | `ply check` | Resolves every anchor and compares hashes with `.ply/anchors.lock`. `--strict` fails on warnings too. `--json` prints the report, with `schema_version` and `passed`. |
 | `ply ack [DOC_ID...]` | Records the current docs and code in the lock, for the whole repository or for the named docs. `--dry-run` shows what it would record. |
 | `ply diff <base>` | Shows unacknowledged drift and lock changes since a git ref, each doc that the change retires, and each setting in `ply.toml` that checks less than it did there. `--format` takes `text`, `markdown`, or `json`, and the JSON pairs each doc section with the code diff. `--summary-out <file>` writes the full job summary, and `--fail-on` exits with code 3 when findings reach a threshold. |

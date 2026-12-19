@@ -7,6 +7,7 @@ pub mod graph;
 pub mod links;
 pub mod lock;
 pub mod model;
+pub mod overview;
 pub mod parser;
 pub mod query;
 pub mod render;

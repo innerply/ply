@@ -295,7 +295,7 @@ impl Files {
             .or_insert_with(|| files_matching(repo_root, glob))
     }
 
-    fn any(&mut self, repo_root: &Path, glob: &str) -> bool {
+    pub(crate) fn any(&mut self, repo_root: &Path, glob: &str) -> bool {
         !self.of(repo_root, glob).is_empty()
     }
 }

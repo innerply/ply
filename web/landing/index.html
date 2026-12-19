@@ -404,6 +404,87 @@
       line-height: 1.35;
     }
 
+    .benchmark-link {
+      display: block;
+      padding: 12px 14px;
+      border-block-start: 1px solid var(--border);
+      color: var(--violet);
+      font-size: 13px;
+      font-weight: 600;
+      text-underline-offset: 3px;
+    }
+    .benchmark-link:hover { background: var(--violet-soft); }
+    .benchmark-link:focus-visible { outline-offset: -4px; }
+
+    .benchmark-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: clamp(24px, 5vw, 72px);
+      align-items: center;
+    }
+    .benchmark-grid > * { min-width: 0; }
+    .benchmark-grid h2 { text-wrap: balance; }
+    .benchmark-grid .lead { margin-bottom: 20px; }
+    .benchmark-grid figure { margin: 0; }
+    .benchmark-grid figcaption { margin-bottom: 8px; font-weight: 600; }
+    .citation-row {
+      display: grid;
+      grid-template-columns: 9ch 1fr 5ch;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+      line-height: 2;
+    }
+    .citation-row strong { text-align: right; }
+    /* One segment per session. The counts are also available as text. */
+    .citation-row span {
+      height: 16px;
+      background: linear-gradient(to right, currentColor calc(var(--cited) * 100% / 16), var(--border) 0);
+      mask: linear-gradient(to right, black calc(100% - 3px), transparent 0) 0 0 / 6.25% 100%;
+      color: var(--text-muted);
+    }
+    .citation-row:last-child span { color: var(--violet); }
+    .benchmark-note {
+      margin: 20px 0 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    #benchmark .table-wrap { margin: 0; }
+    #benchmark th {
+      font: 500 14px/1.45 var(--font-sans);
+      text-transform: none;
+      letter-spacing: normal;
+      color: var(--text-secondary);
+      background: transparent;
+    }
+    #benchmark thead th { background: var(--bg-panel); font-weight: 700; }
+    #benchmark :is(td, th[scope="col"]:not(:first-child)) {
+      font: 500 14px/1.45 var(--font-mono);
+      text-align: right;
+      white-space: nowrap;
+    }
+    #benchmark tr:last-child th[scope="row"] { border: 0; }
+    #benchmark td strong { color: var(--ok); }
+    #benchmark .token-total { background: var(--violet-soft); }
+    #benchmark details {
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    #benchmark summary { cursor: pointer; font-weight: 600; color: var(--cobalt); }
+    #benchmark details p { max-width: 80ch; margin: 12px 0 0; }
+
+    @media (max-width: 940px) {
+      .benchmark-grid { grid-template-columns: 1fr; }
+      .benchmark-grid figure { max-width: 480px; }
+    }
+    @media (max-width: 540px) {
+      #benchmark :is(td, th[scope]) { padding: 9px 6px; font-size: 12px; }
+    }
+
     /* 3-Step Immediate Loop Strip */
     .three-step {
       display: grid;
@@ -1190,6 +1271,7 @@
                 <div class="proof-lbl">Plain <code>.md</code> files; zero app coupling</div>
               </div>
             </div>
+            <a class="benchmark-link" href="#benchmark">See how Codex used 24.8% fewer tokens in our search benchmark</a>
           </div>
         </div>
 
@@ -1276,6 +1358,51 @@
             <pre class="term-out" id="sim-term"></pre>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="benchmark" aria-labelledby="benchmark-title">
+      <div class="container">
+        <div class="benchmark-grid">
+          <div>
+            <h2 id="benchmark-title">Codex used 24.8% fewer tokens with Ply in our pilot.</h2>
+            <p class="lead">We compared <code>rg</code> alone with <code>rg</code> plus <code>ply search</code> in 32 fresh Codex sessions. Both groups tackled the same eight tasks in Ply and OpenSpec, twice each, with the same model and hidden tests.</p>
+
+            <figure>
+              <figcaption>Sessions that cited the governing document</figcaption>
+              <div class="citation-row mono">rg alone <span aria-hidden="true" style="--cited: 9"></span><strong>9/16</strong></div>
+              <div class="citation-row mono">rg + Ply <span aria-hidden="true" style="--cited: 15"></span><strong>15/16</strong></div>
+            </figure>
+
+            <p class="benchmark-note">One run on a task with conflicting decisions accounted for the entire correctness gap. Median execution time was nearly identical.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Agent benchmark results across 16 sessions per group</caption>
+              <thead>
+                <tr><th scope="col">Metric</th><th scope="col">rg alone</th><th scope="col">rg + Ply</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Fully correct implementations</th><td>15/16</td><td><strong>16/16</strong></td></tr>
+                <tr><th scope="row">Ordinary test cases</th><td>48/48</td><td>48/48</td></tr>
+                <tr><th scope="row">Documented decision adherence</th><td>61/64</td><td><strong>64/64</strong></td></tr>
+                <tr><th scope="row">Cited governing document</th><td>9/16</td><td><strong>15/16</strong></td></tr>
+                <tr class="token-total"><th scope="row">Total tokens</th><td>1.85M</td><td><strong>1.39M</strong></td></tr>
+                <tr><th scope="row">Uncached input + output tokens</th><td>182K</td><td><strong>139K</strong></td></tr>
+                <tr><th scope="row">Total agent time</th><td>382s</td><td><strong>346s</strong></td></tr>
+                <tr><th scope="row">Median execution time</th><td><strong>21.8s</strong></td><td>22.1s</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <details>
+          <summary>How we ran the benchmark</summary>
+          <p>We used Codex with <code>gpt-6-sol</code> at low reasoning effort for eight small JavaScript implementation tasks. Four used Ply and four used OpenSpec. Each pair started from the same repository snapshot. Both agents had to use ripgrep (<code>rg</code>), consult the docs and cite the governing document. One also had to run <code>ply search</code> at least once.</p>
+          <p>Each implementation had to pass three ordinary tests and four tests of documented decisions. We counted citations separately by checking for the preselected document path in the answer. On the exercise with a superseded decision, one agent using <code>rg</code> alone followed the old ordering rule and missed three tests. Both groups passed on the repeat.</p>
+          <p>Total tokens include cached input. The reduction uses the unrounded totals of 1,845,238 and 1,387,225 tokens. Adding Ply reduced token use in 10 of 16 pairs. Each workflow finished first in eight pairs. Total agent time sums individual session durations, including tool calls, across pairs that ran side by side.</p>
+        </details>
       </div>
     </section>
 

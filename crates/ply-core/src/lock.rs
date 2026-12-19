@@ -476,32 +476,34 @@ pub fn resolve_anchor<'a>(syms: &'a SymbolIndex, anchor: &Anchor) -> Resolution<
 /// anchor counts only when [`file_target`] finds a file or a directory under
 /// `repo_root`, so a doc that cites a deleted file is not reported as anchored.
 pub fn resolved_evidence(repo_root: &Path, doc: &Document, syms: &SymbolIndex) -> Evidence {
-    let mut evidence = Evidence::Prose;
-    for anchor in &doc.anchors {
-        let tier = match anchor.kind {
-            // Ply has no resolver for these kinds, so citing one checks
-            // nothing and is not evidence (ADR-002: only anchors that resolve
-            // count).
-            AnchorKind::Doc | AnchorKind::Ext | AnchorKind::Route => continue,
-            AnchorKind::Sym | AnchorKind::Test | AnchorKind::Proto | AnchorKind::Table
-                if !matches!(resolve_anchor(syms, anchor), Resolution::Unique(_)) =>
-            {
-                continue
-            }
-            AnchorKind::File
-                if !matches!(
-                    file_target(repo_root, &anchor.target),
-                    FileTarget::File(_) | FileTarget::Directory
-                ) =>
-            {
-                continue
-            }
-            AnchorKind::Test => Evidence::Tested,
-            _ => Evidence::Anchored,
-        };
-        evidence = evidence.max(tier);
+    doc.anchors
+        .iter()
+        .map(|a| anchor_evidence(repo_root, a, syms))
+        .max()
+        .unwrap_or(Evidence::Prose)
+}
+
+/// Use the same resolution rules for document evidence and individual
+/// examples in the overview. Unsupported kinds provide no code evidence.
+pub(crate) fn anchor_evidence(root: &Path, anchor: &Anchor, syms: &SymbolIndex) -> Evidence {
+    match anchor.kind {
+        AnchorKind::Doc | AnchorKind::Ext | AnchorKind::Route => Evidence::Prose,
+        AnchorKind::Sym | AnchorKind::Test | AnchorKind::Proto | AnchorKind::Table
+            if !matches!(resolve_anchor(syms, anchor), Resolution::Unique(_)) =>
+        {
+            Evidence::Prose
+        }
+        AnchorKind::File
+            if !matches!(
+                file_target(root, &anchor.target),
+                FileTarget::File(_) | FileTarget::Directory
+            ) =>
+        {
+            Evidence::Prose
+        }
+        AnchorKind::Test => Evidence::Tested,
+        _ => Evidence::Anchored,
     }
-    evidence
 }
 
 /// Hashes what a doc claims: its text, and the fields that decide how much

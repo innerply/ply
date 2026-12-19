@@ -211,7 +211,8 @@ Teams never import Ply into production code. They install the CLI with `scripts/
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/innerply/ply/main/scripts/install.sh | sh
-ply init                      # detects languages, creates ply.toml, indexes existing docs/
+ply                           # shows searchable docs, code links, and gaps without writing files
+ply init                      # chooses code roots, creates ply.toml, and shows the overview
 ply ui                        # serves the read-only graph, spec board, and drift heatmap on 127.0.0.1:4173
 ```
 
@@ -272,6 +273,7 @@ symbols(path="crates/ply-cli/src", name="cmd_*", kind=fn)
 | `ply_cli::cmd_symbols` | fn | `crates/ply-cli/src/main.rs` |
 | `ply_cli::cmd_ui` | fn | `crates/ply-cli/src/main.rs` |
 | `ply_cli::mcp_cmd::cmd_mcp` | fn | `crates/ply-cli/src/mcp_cmd.rs` |
+| `ply_cli::overview::cmd_overview` | fn | `crates/ply-cli/src/overview.rs` |
 | `ply_cli::render_cmd::cmd_render` | fn | `crates/ply-cli/src/render_cmd.rs` |
 | `ply_cli::search_cmd::cmd_search` | fn | `crates/ply-cli/src/search_cmd.rs` |
 
@@ -370,7 +372,7 @@ A map of every service, its contracts, and its drift needs the state of many rep
 
 ## 7. Adoption Roadmap (Incremental, Zero Big-Bang)
 
-Ply has no zero-setup first run. v0.3 Steps 0 and 0b measured drift detection on Markdown with no anchors and found too few true findings to ship it (see the [v0.3 spec](./specs/v0.3-first-run-and-review-loop.md)), so the first step is to add anchors. Frontmatter is never required: it is how a team makes a doc binding.
+Run `ply` to see the repository overview and try a search without setup. The overview counts links that resolve today. Drift checks still require anchors and a baseline. The [v0.3 measurements](./specs/v0.3-first-run-and-review-loop.md) found too few true findings to infer drift from prose alone.
 
 | Phase | Effort | What you get |
 | :--- | :--- | :--- |

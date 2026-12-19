@@ -28,6 +28,7 @@ use ply_core::tracked::{tracked_files, EarlierLock};
 use ply_core::verify::{HASH_RULES_CHANGED, UNCLASSIFIED_DRIFT};
 mod base_files;
 mod mcp_cmd;
+mod overview;
 mod render_cmd;
 mod search_cmd;
 
@@ -60,7 +61,7 @@ struct Cli {
     root: Option<PathBuf>,
 
     #[command(subcommand)]
-    command: Commands,
+    command: Option<Commands>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -92,7 +93,13 @@ impl From<CliFailOn> for FailOn {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Initialize ply.toml in the current repository.
+    /// Show discovered docs, code links and gaps without writing files (default).
+    Overview {
+        /// Include every searchable document in machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Initialize ply.toml in the current repository and show the overview.
     Init,
     /// Verify semantic code anchors and check for AST signature/body drift.
     Check {
@@ -239,11 +246,12 @@ fn discover_repo_root(start: &Path) -> PathBuf {
 
 fn run() -> Result<ExitCode> {
     let cli = Cli::parse();
+    let command = cli.command.unwrap_or(Commands::Overview { json: false });
     let root = match cli.root {
         Some(p) => p,
         None => {
             let cwd = env::current_dir().context("failed to determine current directory")?;
-            if matches!(cli.command, Commands::Init) {
+            if matches!(command, Commands::Init) {
                 cwd
             } else {
                 discover_repo_root(&cwd)
@@ -260,7 +268,8 @@ fn run() -> Result<ExitCode> {
         );
     }
 
-    match cli.command {
+    match command {
+        Commands::Overview { json } => overview::cmd_overview(&root, json),
         Commands::Init => cmd_init(&root),
         Commands::Check { strict, json } => cmd_check(&root, strict, json),
         Commands::Ack { docs, dry_run } => cmd_ack(&root, &docs, dry_run),
@@ -341,6 +350,11 @@ fn cmd_init(root: &Path) -> Result<ExitCode> {
         if let Some(line) = other_source_folders_line(&others) {
             println!("{line}");
         }
+    }
+    // Initializing the config still succeeds if an existing doc cannot be read.
+    println!();
+    if let Err(err) = overview::cmd_overview(root, false) {
+        eprintln!("warning: overview unavailable: {err:#}\nRun `ply overview` after correcting the error.");
     }
     Ok(ExitCode::SUCCESS)
 }

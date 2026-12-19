@@ -237,6 +237,24 @@ struct Section {
     in_heading: usize,
 }
 
+/// Search and the overview can both skip indexing code for prose-only
+/// repositories, even when mappings or file anchors are present.
+pub(crate) fn symbols_for_anchors(
+    root: &Path,
+    cfg: &PlyConfig,
+    graph: &KnowledgeGraph,
+) -> Result<SymbolIndex> {
+    if graph
+        .docs
+        .values()
+        .any(|d| d.anchors.iter().any(|a| a.kind.names_symbol()))
+    {
+        SymbolIndex::build_from_repo(root, &cfg.project.code)
+    } else {
+        Ok(SymbolIndex::default())
+    }
+}
+
 impl Search {
     /// Search the repository after resolving any path and change arguments.
     /// A target may have both a lexical and a canonical spelling.
@@ -267,16 +285,7 @@ impl Search {
             .map(|paths| graph.select_change(paths, cfg))
             .transpose()?;
         let inactive = graph.effective_inactive_docs();
-        // A prose-only repository needs no code index, even for --for.
-        let syms = if graph
-            .docs
-            .values()
-            .any(|d| d.anchors.iter().any(|a| a.kind.names_symbol()))
-        {
-            SymbolIndex::build_from_repo(root, &cfg.project.code)?
-        } else {
-            SymbolIndex::default()
-        };
+        let syms = symbols_for_anchors(root, cfg, &graph)?;
         let mut files = Files::default();
         let link_targets = graph.link_targets(root, targets);
         let mut searched_docs = 0;

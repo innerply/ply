@@ -1,10 +1,4 @@
-/* The header that the landing page and the docs site share, so a visitor sees
-   the same links on every page. The Pages workflow copies this file to the
-   site root, and scripts/site/build-docs.js copies it next to the docs page.
-   Both copy favicon.svg from this folder the same way.
-   It sets its own colors and fonts, so it looks the same whatever the page
-   around it uses. Each page loads Space Grotesk, Inter, and JetBrains Mono.
-   scripts/site/header.test.js fails when the two pages' headers differ. */
+/* The docs header. scripts/site/build-docs.js copies it beside the page. */
 
 .site-header {
   --sh-bg: light-dark(#f6f8fc, #07090e);

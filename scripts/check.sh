@@ -40,7 +40,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 step "crate layering"
 scripts/check-layering.sh
 
-# The workflow in README.md and on the landing page uses the actions/checkout
+# The workflow in README.md uses the actions/checkout
 # pin of this repository's workflows and one release tag.
 step "workflow examples"
 scripts/check-workflow-examples.sh

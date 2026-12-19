@@ -1,4 +1,4 @@
-// The shared header's theme button, on the landing page and the docs site.
+// The docs header's theme button.
 // The choice is stored under one key, so it carries from page to page. Each
 // page's <head> applies the stored choice before it paints; this script only
 // handles the button and changes made in another tab.

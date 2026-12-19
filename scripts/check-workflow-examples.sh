@@ -7,11 +7,7 @@
 # - Every `actions/checkout` in .github/workflows/ uses one pin: a commit SHA
 #   with a `# v<version>` comment. Every `actions/checkout` in the README.md
 #   example uses exactly that pin, comment included.
-# - Every `actions/checkout` in web/landing/index.html uses the same major
-#   version, such as `actions/checkout@v7`.
-# - Every `innerply/ply@v<version>` and `innerply/ply/releases/tag/v<version>`
-#   in README.md and web/landing/index.html, and the version in the landing
-#   page's header, name one release tag.
+# - The README action examples, release links, and docs badge name one release.
 # - That tag is `v<version>`, where <version> is `version` in the
 #   `[workspace.package]` table of Cargo.toml.
 #
@@ -30,7 +26,7 @@ set -eu
 cd "${1:-$(dirname "$0")/..}"
 
 readme=README.md
-landing=web/landing/index.html
+docs=web/docs/index.html
 errors=0
 err() {
   echo "error: $*" >&2
@@ -53,7 +49,7 @@ matches() {
 # Drops the "file: " prefix and keeps each value once.
 values() { sed 's/^[^:]*: //' | sort -u; }
 
-for f in "$readme" "$landing" Cargo.toml; do
+for f in "$readme" "$docs" Cargo.toml; do
   [ -f "$f" ] || { echo "error: $f is missing" >&2; exit 1; }
 done
 workflows=$(ls .github/workflows/*.yml .github/workflows/*.yaml 2>/dev/null || true)
@@ -67,7 +63,6 @@ refc='[^] <"`)]'
 wf_found=$(matches "actions/checkout@$refc+( # v[0-9][^ ]*)?" $workflows)
 wf_pins=$(printf '%s\n' "$wf_found" | values)
 pin=""
-major=""
 if [ -z "$wf_found" ]; then
   err "no workflow in .github/workflows uses actions/checkout, so there is no pin to compare the examples with"
 elif [ "$(printf '%s\n' "$wf_pins" | wc -l)" -ne 1 ]; then
@@ -76,9 +71,7 @@ elif [ "$(printf '%s\n' "$wf_pins" | wc -l)" -ne 1 ]; then
 else
   pin=$wf_pins
   sha_re='^actions/checkout@[0-9a-f]{40} # v[0-9]+(\.[0-9]+)*$'
-  if printf '%s\n' "$pin" | grep -Eq "$sha_re"; then
-    major=$(printf '%s\n' "$pin" | sed 's/.* # v\([0-9]*\).*/\1/')
-  else
+  if ! printf '%s\n' "$pin" | grep -Eq "$sha_re"; then
     err "the workflows' pin '$pin' isn't a commit SHA followed by a '# v<version>' comment"
   fi
 fi
@@ -94,37 +87,23 @@ elif [ -n "$pin" ]; then
   fi
 fi
 
-landing_found=$(matches "actions/checkout@$refc+" "$landing")
-if [ -z "$landing_found" ]; then
-  err "$landing has no actions/checkout example"
-elif [ -n "$major" ]; then
-  for value in $(printf '%s\n' "$landing_found" | values); do
-    case "$value" in
-      "actions/checkout@v$major" | "actions/checkout@v$major."*) ;;
-      *) err "$landing uses '$value', but the workflows use major version v$major ('$pin')" ;;
-    esac
-  done
-fi
-
 # --- innerply/ply release tag
 tag_re="innerply/ply(@|/releases/tag/)v[0-9]$refc*"
 readme_tags=$(matches "$tag_re" "$readme")
-landing_tags=$(matches "$tag_re" "$landing")
-header=$(sed -n 's/.*class="brand-pkg">\([^<]*\)<.*/\1/p' "$landing")
+header=$(sed -n 's/.*class="brand-pkg">\([^<]*\)<.*/\1/p' "$docs")
 [ -n "$readme_tags" ] || err "$readme has no innerply/ply@v<version> example"
-[ -n "$landing_tags" ] || err "$landing has no innerply/ply@v<version> example"
-[ "$(printf '%s' "$header" | grep -c .)" -eq 1 ] || err "$landing should have one brand-pkg version in its header, not '$header'"
+[ "$(printf '%s' "$header" | grep -c .)" -eq 1 ] || err "$docs should have one brand-pkg version in its header, not '$header'"
 
 all_tags=$(
   {
-    printf '%s\n' "$readme_tags" "$landing_tags" | sed -n 's/^\([^:]*\): innerply\/ply[@/a-z]*\(v.*\)$/\1: \2/p'
-    [ -z "$header" ] || echo "$landing header: $header"
+    printf '%s\n' "$readme_tags" | sed -n 's/^\([^:]*\): innerply\/ply[@/a-z]*\(v.*\)$/\1: \2/p'
+    [ -z "$header" ] || echo "$docs header: $header"
   }
 )
 tags=$(printf '%s\n' "$all_tags" | values)
 tag=""
 if [ -n "$tags" ] && [ "$(printf '%s\n' "$tags" | wc -l)" -ne 1 ]; then
-  err "README.md and the landing page name more than one release; use one tag:"
+  err "README.md and the docs header name more than one release; use one tag:"
   printf '%s\n' "$all_tags" | sort -u >&2
 elif [ -n "$tags" ]; then
   tag=$tags
@@ -142,4 +121,4 @@ if [ "$errors" -ne 0 ]; then
   echo "$errors workflow example check(s) failed" >&2
   exit 1
 fi
-echo "ok: actions/checkout pin '$pin' (landing page v$major), innerply/ply $tag, workspace $workspace"
+echo "ok: actions/checkout pin '$pin', innerply/ply $tag, workspace $workspace"

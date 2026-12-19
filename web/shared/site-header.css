@@ -1,6 +1,7 @@
 /* The header that the landing page and the docs site share, so a visitor sees
    the same links on every page. The Pages workflow copies this file to the
    site root, and scripts/site/build-docs.js copies it next to the docs page.
+   Both copy favicon.svg from this folder the same way.
    It sets its own colors and fonts, so it looks the same whatever the page
    around it uses. Each page loads Space Grotesk, Inter, and JetBrains Mono.
    scripts/site/header.test.js fails when the two pages' headers differ. */
@@ -55,10 +56,18 @@
   letter-spacing: -0.03em;
 }
 
+/* The brand mark is the word "ply" with a raised 3, in one drawing, so the
+   link has no text of its own and takes its name from aria-label. The "l" and
+   the 3 are strokes in the signal color. assets/brand/ply3.svg is the same
+   drawing as a file. */
 .site-header .brand-svg {
-  width: 26px;
-  height: 26px;
+  height: 28px;
+  aspect-ratio: 147 / 100;
   flex: none;
+}
+
+.site-header .brand-accent {
+  stroke: var(--sh-signal);
 }
 
 .site-header .brand-pkg {

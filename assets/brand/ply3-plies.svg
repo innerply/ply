@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 10 172 110" role="img" aria-label="ply³">
+  <!-- The display mark: the exponent is three plies in place of the numeral.
+       Use it at 64 px tall or more. Under that the plies become three thin
+       lines, so the site header uses ply3.svg. -->
+  <style>
+    .s { fill: none; stroke: #0f172a; }
+    .f { fill: #0f172a; }
+    .so { fill: none; stroke: #e8590c; }
+    .fo { fill: #e8590c; stroke: #e8590c; }
+    @media (prefers-color-scheme: dark) {
+      .s { stroke: #f1f5f9; }
+      .f { fill: #f1f5f9; }
+      .so { stroke: #fc6d26; }
+      .fo { fill: #fc6d26; stroke: #fc6d26; }
+    }
+  </style>
+  <g stroke-width="13">
+    <path class="s" d="M22 44v68"/>
+    <circle class="s" cx="37.5" cy="66" r="15.5"/>
+    <path class="s" d="M76 20v68"/>
+  </g>
+  <path class="f" d="M89.1 44h13.8l9.1 25 9.1-25h13.8l-24.7 68H96.4l8.7-24z"/>
+  <g class="fo" stroke-width="2" stroke-linejoin="round">
+    <path d="M143.8 19.2h24.8l-4 6.4h-24.8z"/>
+    <path d="M146.2 30.8h24.8l-4 6.4h-24.8z"/>
+    <path d="M143.8 42.4h24.8l-4 6.4h-24.8z"/>
+  </g>
+</svg>
